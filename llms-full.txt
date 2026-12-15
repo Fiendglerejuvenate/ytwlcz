@@ -1,0 +1,229 @@
+# 📡 Trading signals: https://194-242-56-10.sslip.io/m/gh
+# BNB Chain MCP Server: full reference
+
+> Model Context Protocol server for BNB Chain (BSC), opBNB, other EVM networks and BNB Greenfield storage. Package `@nirholas/bnbchain-mcp` version 1.1.0, 112 tools, 32 prompts. Generated from the server's own tools/list and prompts/list by scripts/generate-docs.mjs.
+
+Source: https://github.com/nirholas/bnbchain-mcp
+Docs: https://bnbchain-mcp.modelcontextprotocol.name/
+Summary file: https://bnbchain-mcp.modelcontextprotocol.name/llms.txt
+
+## Run it
+
+```bash
+npx -y @nirholas/bnbchain-mcp@latest            # stdio (Claude Desktop, Claude Code, Cursor, VS Code)
+npx -y @nirholas/bnbchain-mcp@latest --http     # Streamable HTTP on http://localhost:3001/mcp
+npx -y @nirholas/bnbchain-mcp@latest --sse      # legacy SSE on http://localhost:3001/sse
+```
+
+Requires Node.js ^22.20.0 || >=24.5.0. Optional environment variables: `PRIVATE_KEY` (wallet key used by signing tools), `PORT` (default 3001, HTTP and SSE modes), `LOG_LEVEL` (DEBUG, INFO, WARN, ERROR; default INFO). No API key is needed.
+
+## Tools
+
+Every EVM tool takes `network` (default `bsc`). Signing tools take `privateKey`, which defaults to `PRIVATE_KEY`.
+
+### Blocks (3)
+
+- `get_block_by_hash`: Get a block by hash. Parameters: `blockHash`, `network`.
+- `get_block_by_number`: Get a block by number. Parameters: `blockNumber`, `network`.
+- `get_latest_block`: Get the latest block. Parameters: `network`.
+
+### Contracts (3)
+
+- `is_contract`: Check if an address is a smart contract or an externally owned account (EOA). Parameters: `address`, `network`.
+- `read_contract`: Read data from a smart contract by calling a view/pure function. Parameters: `contractAddress`, `abi`, `functionName`, `args`, `network`.
+- `write_contract`: Write data to a smart contract by calling a state-changing function. Parameters: `contractAddress`, `abi`, `functionName`, `args`, `privateKey`, `network`.
+
+### Network (2)
+
+- `get_chain_info`: Get chain information for a specific network. Parameters: `network`.
+- `get_supported_networks`: Get list of supported networks. Parameters: none.
+
+### Tokens (4)
+
+- `get_erc20_token_info`: Get ERC20 token information. Parameters: `tokenAddress`, `network`.
+- `get_native_balance`: Get native token balance for an address. Parameters: `network`, `address`, `privateKey`.
+- `get_erc20_balance`: Get ERC20 token balance for an address. Parameters: `tokenAddress`, `address`, `network`, `privateKey`.
+- `create_erc20_token`: Create a new ERC20 token. Parameters: `name`, `symbol`, `network`, `privateKey`.
+
+### Transactions (1)
+
+- `get_transaction`: Get detailed information about a specific transaction by its hash. Includes sender, recipient, value, data, and more. Parameters: `txHash`, `network`.
+
+### Wallet (4)
+
+- `get_address_from_private_key`: Get the EVM address derived from a private key. Parameters: `privateKey`.
+- `transfer_native_token`: Transfer native tokens (BNB, ETH, MATIC, etc.) to an address. Parameters: `privateKey`, `toAddress`, `amount`, `network`.
+- `approve_token_spending`: Approve another address (like a DeFi protocol or exchange) to spend your ERC20 tokens. This is often required before interacting with DeFi protocols. Parameters: `privateKey`, `tokenAddress`, `spenderAddress`, `amount`, `network`.
+- `transfer_erc20`: Transfer ERC20 tokens to an address. Parameters: `privateKey`, `tokenAddress`, `toAddress`, `amount`, `network`.
+
+### NFT (4)
+
+- `get_nft_info`: Get detailed information about a specific NFT (ERC721 token), including collection name, symbol, token URI, and current owner if available. Parameters: `tokenAddress`, `tokenId`, `network`.
+- `get_erc1155_token_metadata`: Get the metadata for an ERC1155 token (multi-token standard used for both fungible and non-fungible tokens). The metadata typically points to JSON metadata about the token. Parameters: `tokenAddress`, `tokenId`, `network`.
+- `transfer_nft`: Transfer an NFT to an address. Parameters: `privateKey`, `tokenAddress`, `tokenId`, `toAddress`, `network`.
+- `transfer_erc1155`: Transfer ERC1155 tokens to another address. ERC1155 is a multi-token standard that can represent both fungible and non-fungible tokens in a single contract. Parameters: `privateKey`, `tokenAddress`, `tokenId`, `amount`, `toAddress`, `network`.
+
+### Swap and DEX (6)
+
+- `get_swap_quote`: Get a swap quote for exchanging tokens. Returns expected output amount and price impact. Parameters: `tokenIn`, `tokenOut`, `amountIn`, `network`, `dex`.
+- `execute_swap`: Execute a token swap on a DEX. Parameters: `tokenIn`, `tokenOut`, `amountIn`, `minAmountOut`, `network`, `privateKey`, `dex`, `deadline`.
+- `get_best_route`: Find the optimal swap route across multiple DEXs for the best price. Parameters: `tokenIn`, `tokenOut`, `amountIn`, `network`.
+- `get_dex_liquidity`: Read the on-chain reserves of a token pair from Uniswap V2 style DEXes (router factory, then pair contract). Returns each token's reserve, the LP token supply and the pool price. Without dex, every configured DEX on the network is queried. Parameters: `tokenA`, `tokenB`, `network`, `dex`.
+- `get_price_impact`: Calculate the price impact for a given trade size. Parameters: `tokenIn`, `tokenOut`, `amountIn`, `network`.
+- `get_supported_dexs`: List all supported DEXs on a specific network. Parameters: `network`.
+
+### Gas (7)
+
+- `get_gas_price`: Get current gas price for a network. Parameters: `network`.
+- `get_gas_prices_all_chains`: Get gas prices across all supported chains for comparison. Parameters: none.
+- `get_eip1559_fees`: Get detailed EIP-1559 fee data including base fee and priority fee. Parameters: `network`.
+- `estimate_gas`: Estimate gas for a specific transaction. Parameters: `network`, `from`, `to`, `value`, `data`.
+- `get_standard_gas_limits`: Get standard gas limits for common transaction types. Parameters: `operationType`.
+- `calculate_tx_cost`: Calculate the cost of a transaction in native tokens and USD. Parameters: `network`, `gasLimit`, `gasPriceGwei`.
+- `get_gas_history`: Get historical gas prices from recent blocks. Parameters: `network`, `blocks`.
+
+### Multicall (6)
+
+- `execute_multicall`: Execute multiple contract calls in a single transaction. Parameters: `network`, `calls`.
+- `get_multi_token_balances`: Get balances of multiple tokens for an address in a single call. Parameters: `network`, `address`, `tokens`.
+- `get_multi_token_info`: Get name, symbol, decimals for multiple tokens in a single call. Parameters: `network`, `tokens`.
+- `get_multi_native_balances`: Get native token balances for multiple addresses. Parameters: `network`, `addresses`.
+- `encode_call_data`: Encode function call data for use in multicall. Parameters: `functionSignature`, `args`.
+- `batch_check_allowances`: Check token allowances for multiple token/spender pairs. Parameters: `network`, `owner`, `checks`.
+
+### Events and logs (7)
+
+- `get_contract_logs`: Get event logs from a specific contract. Parameters: `network`, `contractAddress`, `fromBlock`, `toBlock`, `eventSignature`.
+- `get_erc20_transfers`: Get ERC20 token transfer events. Parameters: `network`, `tokenAddress`, `fromAddress`, `toAddress`, `fromBlock`, `toBlock`, `limit`.
+- `get_approval_events`: Get ERC20 approval events for a token or address. Parameters: `network`, `tokenAddress`, `ownerAddress`, `spenderAddress`, `fromBlock`, `toBlock`.
+- `get_logs_by_topic`: Get logs filtered by event topic hash. Parameters: `network`, `topic0`, `topic1`, `topic2`, `contractAddress`, `fromBlock`, `toBlock`.
+- `get_event_topics`: Get topic hashes for common events. Parameters: `eventName`.
+- `calculate_event_signature`: Calculate the keccak256 topic hash for an event signature. Parameters: `signature`.
+- `get_recent_events`: Get recent events from the last N blocks for monitoring. Parameters: `network`, `contractAddress`, `eventSignature`, `blocksBack`.
+
+### Security (6)
+
+- `analyze_token_security`: Analyze a token contract for security risks and red flags. Parameters: `network`, `tokenAddress`.
+- `check_approval_risks`: Check a wallet's allowances for the given tokens against the well-known DEX spenders configured for the network (see commonSpenders) and flag unlimited approvals. Other spenders are not checked. tokenAddresses is required. Parameters: `network`, `walletAddress`, `tokenAddresses`.
+- `check_contract_bytecode`: Check whether an address holds contract bytecode and detect common proxy patterns. Parameters: `network`, `contractAddress`.
+- `simulate_transaction`: Simulate a transaction to check for potential issues before execution. Parameters: `network`, `from`, `to`, `value`, `data`.
+- `check_address_type`: Determine whether an address is a contract or an externally owned account, with its native balance, transaction count and code size in bytes. Parameters: `network`, `address`.
+- `decode_transaction_data`: Decode transaction input data to understand what it does. Parameters: `data`, `abi`.
+
+### Staking (6)
+
+- `get_staking_position`: Get staking position and rewards for an address. Parameters: `network`, `stakingContract`, `userAddress`.
+- `stake_tokens`: Stake tokens in a staking contract. Parameters: `network`, `stakingContract`, `amount`, `privateKey`.
+- `unstake_tokens`: Unstake/withdraw tokens from a staking contract. Parameters: `network`, `stakingContract`, `amount`, `privateKey`.
+- `claim_staking_rewards`: Claim pending staking rewards. Parameters: `network`, `stakingContract`, `privateKey`.
+- `get_staking_apr`: Calculate estimated APR for a staking contract. Parameters: `network`, `stakingContract`.
+- `get_staking_protocols`: Get list of popular staking protocols on a network. Parameters: `network`.
+
+### Signatures (7)
+
+- `sign_message`: Sign a message using personal_sign (EIP-191). Parameters: `message`, `privateKey`.
+- `verify_message_signature`: Verify a personal_sign message signature. Parameters: `message`, `signature`, `address`.
+- `sign_typed_data`: Sign typed data using EIP-712. Parameters: `domain`, `types`, `primaryType`, `message`, `privateKey`.
+- `verify_typed_data_signature`: Verify an EIP-712 typed data signature. Parameters: `domain`, `types`, `primaryType`, `message`, `signature`, `address`.
+- `hash_message`: Hash a message using EIP-191 format. Parameters: `message`.
+- `create_permit_signature`: Create an EIP-2612 permit signature for gasless token approvals. Parameters: `tokenAddress`, `tokenName`, `spender`, `value`, `nonce`, `deadline`, `chainId`, `privateKey`.
+- `recover_signer`: Recover the signer address from a signature. Parameters: `message`, `signature`.
+
+### Lending (4)
+
+- `get_lending_position`: Get a user's lending/borrowing position on a protocol. Parameters: `network`, `protocol`, `userAddress`.
+- `get_lending_rates`: Get current supply and borrow rates for a lending market. Aave markets need the asset address; Compound markets do not. Parameters: `network`, `protocol`, `asset`.
+- `get_lending_protocols`: Get list of supported lending protocols on a network. Parameters: `network`.
+- `calculate_health_factor`: Calculate health factor after a potential action. Parameters: `currentCollateral`, `currentDebt`, `liquidationThreshold`, `action`, `amount`.
+
+### Price feeds (6)
+
+- `get_chainlink_price`: Get price from a Chainlink price feed. Parameters: `network`, `pair`.
+- `get_available_price_feeds`: List available Chainlink price feeds on a network. Parameters: `network`.
+- `get_custom_price_feed`: Get price from a custom Chainlink price feed address. Parameters: `network`, `feedAddress`.
+- `get_multiple_prices`: Get prices for multiple pairs in a single call. Parameters: `network`, `pairs`.
+- `get_uniswap_pool_price`: Get current price from a Uniswap V3 pool. Parameters: `network`, `poolAddress`, `token0Decimals`, `token1Decimals`.
+- `check_price_feed_health`: Check if a price feed is stale or unhealthy. Parameters: `network`, `pair`, `maxAge`.
+
+### Portfolio (5)
+
+- `get_portfolio_overview`: Get a comprehensive portfolio overview for an address. Parameters: `network`, `address`.
+- `get_token_balance`: Get balance of a specific token. Parameters: `network`, `address`, `tokenAddress`.
+- `get_multichain_portfolio`: Get portfolio across multiple chains. Parameters: `address`, `networks`.
+- `get_wallet_activity`: Get recent transaction count and activity level. Parameters: `network`, `address`.
+- `calculate_portfolio_allocation`: Calculate portfolio allocation percentages. Parameters: `holdings`.
+
+### Domains (ENS and SPACE ID) (7)
+
+- `resolve_ens_name`: Resolve an ENS name to its Ethereum address. Parameters: `name`, `network`.
+- `reverse_resolve_address`: Get the ENS name for an Ethereum address (reverse lookup). Parameters: `address`, `network`.
+- `get_ens_text_records`: Get text records for an ENS name (avatar, twitter, email, etc.). Parameters: `name`, `records`.
+- `get_ens_avatar`: Get the avatar URL for an ENS name. Parameters: `name`.
+- `check_ens_availability`: Check if a .eth name can be registered, by asking the ENS .eth registrar on Ethereum mainnet (not by whether the name resolves to an address). Returns the expiry date of a taken name. Parameters: `name`.
+- `get_ens_name_details`: Get comprehensive details about an ENS name. Parameters: `name`.
+- `batch_resolve_addresses`: Reverse resolve multiple addresses to ENS names. Parameters: `addresses`.
+
+### Governance (6)
+
+- `get_proposal_details`: Get details of a governance proposal. Parameters: `network`, `governorAddress`, `proposalId`.
+- `cast_vote`: Cast a vote on a governance proposal. Parameters: `network`, `governorAddress`, `proposalId`, `support`, `reason`, `privateKey`.
+- `get_voting_power`: Get voting power for an address at a specific block. Parameters: `network`, `governorAddress`, `address`, `blockNumber`.
+- `get_governance_params`: Get governance parameters like voting delay, period, and thresholds. Parameters: `network`, `governorAddress`.
+- `check_vote_eligibility`: Check if an address can vote on a proposal. Parameters: `network`, `governorAddress`, `proposalId`, `address`.
+- `calculate_proposal_id`: Compute a proposal ID the way OpenZeppelin Governor's hashProposal does: keccak256(abi.encode(targets, values, calldatas, descriptionHash)) as a uint256. Governor Bravo style governors number proposals sequentially and do not use this formula. Parameters: `targets`, `values`, `calldatas`, `descriptionHash`.
+
+### BNB Greenfield storage (18)
+
+- `gnfd_get_account_balance`: Get the balance for an account. Parameters: `network`, `address`, `privateKey`.
+- `gnfd_get_all_sps`: Get a list of all storage providers in the Greenfield network. Parameters: `network`.
+- `gnfd_create_bucket`: Create a new bucket in Greenfield storage. Parameters: `network`, `privateKey`, `bucketName`.
+- `gnfd_create_file`: Upload a file to a Greenfield bucket. Parameters: `network`, `privateKey`, `filePath`, `bucketName`.
+- `gnfd_create_folder`: Create a folder in a Greenfield bucket. Parameters: `network`, `privateKey`, `folderName`, `bucketName`.
+- `gnfd_list_buckets`: List all buckets owned by the account. Parameters: `network`, `address`, `privateKey`.
+- `gnfd_list_objects`: List all objects in a bucket. Parameters: `network`, `bucketName`.
+- `gnfd_delete_object`: Delete an object from a bucket. Parameters: `network`, `privateKey`, `bucketName`, `objectName`.
+- `gnfd_delete_bucket`: Delete a bucket. Parameters: `network`, `privateKey`, `bucketName`.
+- `gnfd_get_bucket_info`: Get detailed information about a bucket. Parameters: `network`, `bucketName`.
+- `gnfd_get_bucket_full_info`: Get bucket basic information and quota usage. Parameters: `network`, `bucketName`, `privateKey`.
+- `gnfd_get_object_info`: Get detailed information about an object in a bucket. Parameters: `network`, `bucketName`, `objectName`.
+- `gnfd_download_object`: Download an object from a bucket. Parameters: `network`, `bucketName`, `objectName`, `targetPath`, `privateKey`.
+- `gnfd_get_payment_accounts`: Get the payment accounts for a given address. Parameters: `network`, `address`, `privateKey`.
+- `gnfd_create_payment_account`: Create a new payment account. Parameters: `network`, `privateKey`.
+- `gnfd_deposit_to_payment`: Deposit funds into a payment account. Parameters: `network`, `to`, `amount`, `privateKey`.
+- `gnfd_withdraw_from_payment`: Withdraw funds from a payment account. Parameters: `network`, `from`, `amount`, `privateKey`.
+- `gnfd_get_payment_account_info`: Get the info for a payment account. Parameters: `network`, `paymentAddress`.
+
+## Prompts
+
+- `analyze_block`: Analyze a block and provide detailed information about its contents.
+- `interact_with_contract`: Get guidance on interacting with a smart contract.
+- `explain_evm_concept`: Get an explanation of an EVM concept.
+- `compare_networks`: Compare different EVM-compatible networks.
+- `analyze_token`: Analyze an ERC20 or NFT token.
+- `analyze_transaction`: Analyze a specific transaction.
+- `analyze_address`: Analyze an EVM address.
+- `analyze_swap`: Analyze a potential token swap and provide recommendations.
+- `optimize_swap_route`: Find the most optimal route for a large swap to minimize price impact.
+- `optimize_gas`: Analyze and provide gas optimization recommendations for transactions.
+- `compare_chain_costs`: Compare transaction costs across different chains.
+- `batch_portfolio_check`: Check a complete portfolio using multicall for efficiency.
+- `optimize_batch_calls`: Help optimize multiple contract calls into efficient batches.
+- `analyze_contract_activity`: Analyze event activity for a contract to understand usage patterns.
+- `track_wallet_activity`: Track all event activity for a specific wallet.
+- `security_audit`: Perform a comprehensive security audit on a token or contract.
+- `wallet_security_review`: Review wallet security including approvals and interaction history.
+- `analyze_staking_opportunity`: Analyze a staking opportunity for risks and rewards.
+- `optimize_staking_strategy`: Help optimize staking positions across protocols.
+- `create_gasless_approval`: Help create a gasless token approval using EIP-2612 permit.
+- `verify_signature_authenticity`: Verify that a signature is authentic and from the expected signer.
+- `analyze_lending_position`: Analyze a lending position and provide risk assessment.
+- `optimize_lending_strategy`: Help optimize lending and borrowing strategy.
+- `price_analysis`: Get comprehensive price analysis for assets.
+- `monitor_price_feeds`: Set up monitoring recommendations for price feeds.
+- `full_portfolio_analysis`: Comprehensive portfolio analysis across chains.
+- `portfolio_rebalance`: Get rebalancing recommendations for a portfolio.
+- `ens_profile_lookup`: Get a complete ENS profile for a name or address.
+- `identify_addresses`: Identify multiple addresses by their ENS names.
+- `analyze_proposal`: Analyze a governance proposal in detail.
+- `governance_participation`: Help user participate in governance.
+- `analyze_overdue_buckets`: Analyze buckets with overdue payments or low balance.

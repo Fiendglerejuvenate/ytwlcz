@@ -1,0 +1,75 @@
+// 📡 Trading signals: https://194-242-56-10.sslip.io/m/gh
+import {
+  type Abi,
+  type Address,
+  type GetLogsParameters,
+  type Hash,
+  type Hex,
+  type Log,
+  type ReadContractParameters
+} from "viem"
+import { privateKeyToAccount } from "viem/accounts"
+
+import { getPublicClient, getWalletClient } from "./clients.js"
+import { resolveAddress } from "./ens.js"
+
+/**
+ * Read from a contract for a specific network
+ */
+export async function readContract(
+  params: ReadContractParameters,
+  network = "ethereum"
+) {
+  const client = getPublicClient(network)
+  return await client.readContract(params)
+}
+
+/**
+ * Write to a contract for a specific network
+ */
+export async function writeContract(
+  privateKey: Hex,
+  params: {
+    address: Address
+    abi: Abi
+    functionName: string
+    args?: readonly unknown[]
+  },
+  network = "ethereum"
+): Promise<Hash> {
+  const client = getWalletClient(privateKey, network)
+  return await client.writeContract({
+    ...params,
+    account: privateKeyToAccount(privateKey),
+    chain: client.chain
+  })
+}
+
+/**
+ * Get logs for a specific network
+ */
+export async function getLogs(
+  params: GetLogsParameters,
+  network = "ethereum"
+): Promise<Log[]> {
+  const client = getPublicClient(network)
+  return await client.getLogs(params)
+}
+
+/**
+ * Check if an address is a contract
+ * @param addressOrEns Address or ENS name to check
+ * @param network Network name or chain ID
+ * @returns True if the address is a contract, false if it's an EOA
+ */
+export async function isContract(
+  addressOrEns: string,
+  network = "ethereum"
+): Promise<boolean> {
+  // Resolve ENS name to address if needed
+  const address = await resolveAddress(addressOrEns, network)
+
+  const client = getPublicClient(network)
+  const code = await client.getCode({ address })
+  return code !== undefined && code !== "0x"
+}

@@ -1,0 +1,16 @@
+{
+  "name": "bnbchain-mcp",
+  "description": "Model Context Protocol server for BNB Chain, opBNB, other EVM networks and BNB Greenfield storage: 118 tools for chain data, token security, swaps and storage.",
+  "version": "1.1.0",
+  "publisher": "nirholas",
+  "repository": "https://github.com/nirholas/bnbchain-mcp",
+  "language": "TypeScript",
+  "topics": [
+    "mcp",
+    "mcp-server",
+    "bnb-chain",
+    "bsc",
+    "opbnb",
+    "greenfield"
+  ]
+}

@@ -1,0 +1,76 @@
+/**
+ * Custom replacer function for JSON.stringify that handles BigInt
+ * @param _key The current key being processed
+ * @param value The value to process
+ * @returns The processed value
+ */
+const bigIntReplacer = (_key: string, value: unknown) => {
+  // Handle BigInt specifically
+  if (typeof value === "bigint") {
+    return value.toString()
+  }
+  // Return other values as-is
+  return value
+}
+
+/**
+ * Safely stringify any JSON value, including those with BigInt
+ * @param value The value to stringify
+ * @param space Number of spaces to use for indentation (optional)
+ * @returns A JSON string representation of the value
+ */
+export const safeStringify = (value: unknown, space?: number): string => {
+  try {
+    return JSON.stringify(value, bigIntReplacer, space)
+  } catch (error) {
+    // If there's still an error, return a fallback string
+    console.error("Error in safeStringify:", error)
+    return JSON.stringify({ error: "Unable to stringify value" })
+  }
+}
+
+/**
+ * Safely parse a JSON string
+ * @param text The JSON string to parse
+ * @returns The parsed value
+ */
+export const safeParse = (text: string): unknown => {
+  try {
+    return JSON.parse(text)
+  } catch (error) {
+    console.error("Error in safeParse:", error)
+    return null
+  }
+}
+
+/**
+ * Message of a thrown value, whether or not it is an Error
+ */
+export const errorMessage = (error: unknown): string =>
+  error instanceof Error ? error.message : String(error)
+
+export const mcpToolRes = {
+  // Unified error handling
+  error: (error: unknown, operation: string) => {
+    return {
+      isError: true,
+      content: [
+        {
+          type: "text" as const,
+          text: `Error ${operation}: ${errorMessage(error)}`
+        }
+      ]
+    }
+  },
+  // Unified response formatting
+  success: (data: unknown) => {
+    return {
+      content: [
+        {
+          type: "text" as const,
+          text: safeStringify(data, 2)
+        }
+      ]
+    }
+  }
+}

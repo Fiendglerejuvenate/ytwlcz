@@ -1,0 +1,102 @@
+{
+  "name": "@nirholas/bnbchain-mcp",
+  "version": "1.1.0",
+  "description": "Model Context Protocol (MCP) server for BNB Chain - BSC EVM and Greenfield decentralized storage",
+  "main": "build/index.js",
+  "bin": {
+    "bnbchain-mcp": "./build/index.js"
+  },
+  "scripts": {
+    "build": "tsup",
+    "dev": "tsup --watch --onSuccess \"node build/index.js\"",
+    "start": "node build/index.js",
+    "start:http": "node build/index.js --http",
+    "start:sse": "node build/index.js --sse",
+    "test": "vitest run",
+    "lint": "eslint src/",
+    "prepublishOnly": "npm run build",
+    "typecheck": "tsc --noEmit",
+    "test:watch": "vitest"
+  },
+  "keywords": [
+    "bnb",
+    "bnbchain",
+    "bsc",
+    "binance-smart-chain",
+    "greenfield",
+    "gnfd",
+    "mcp",
+    "model-context-protocol",
+    "ai",
+    "claude",
+    "chatgpt",
+    "blockchain",
+    "web3",
+    "defi"
+  ],
+  "author": "nirholas",
+  "license": "SEE LICENSE IN LICENSE",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/nirholas/bnbchain-mcp.git"
+  },
+  "bugs": {
+    "url": "https://github.com/nirholas/bnbchain-mcp/issues"
+  },
+  "homepage": "https://github.com/nirholas/bnbchain-mcp#readme",
+  "dependencies": {
+    "@bnb-chain/greenfield-cosmos-types": "0.4.0",
+    "@bnb-chain/greenfield-js-sdk": "^2.2.2",
+    "@bnb-chain/reed-solomon": "^1.1.4",
+    "@modelcontextprotocol/sdk": "^1.30.0",
+    "cors": "^2.8.6",
+    "dotenv": "^18.0.10",
+    "express": "^4.22.2",
+    "libsodium-sumo": "^0.8.4",
+    "libsodium-wrappers-sumo": "^0.8.4",
+    "mime": "^4.1.0",
+    "reflect-metadata": "^0.2.2",
+    "superagent": "^10.4.2",
+    "viem": "^2.0.0",
+    "zod": "^4.6.6"
+  },
+  "devDependencies": {
+    "@eslint/js": "^10.0.1",
+    "@types/cors": "^2.8.19",
+    "@types/express": "^4.17.25",
+    "@types/node": "^26.6.11",
+    "elliptic": "file:vendor/elliptic",
+    "eslint": "^10.16.0",
+    "globals": "^17.15.0",
+    "lodash.set": "file:vendor/lodash.set",
+    "ts-node": "^10.9.0",
+    "tsup": "^9.0.0",
+    "typescript": "^7.0.2",
+    "typescript-eslint": "^8.75.0",
+    "vitest": "^5.1.2"
+  },
+  "engines": {
+    "node": "^22.20.0 || >=24.5.0"
+  },
+  "publishConfig": {
+    "access": "public"
+  },
+  "type": "module",
+  "overrides": {
+    "protobufjs": "^7.6.6",
+    "fast-xml-parser@^4": "^5.12.0",
+    "qs@^6": "^6.16.1",
+    "elliptic": "$elliptic",
+    "lodash.set": "$lodash.set",
+    "viem": {
+      "ws": "^8.23.1"
+    }
+  },
+  "mcpName": "io.github.nirholas/bnbchain-mcp",
+  "files": [
+    "build/*.js",
+    "README.md",
+    "LICENSE",
+    "server.json"
+  ]
+}

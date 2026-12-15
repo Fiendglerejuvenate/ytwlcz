@@ -1,0 +1,62 @@
+{
+  "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
+  "name": "io.github.nirholas/bnbchain-mcp",
+  "title": "BNB Chain MCP",
+  "description": "MCP server for BNB Chain, opBNB and EVM networks: 112 tools, including BNB Greenfield storage.",
+  "repository": {
+    "url": "https://github.com/nirholas/bnbchain-mcp",
+    "source": "github"
+  },
+  "version": "1.1.0",
+  "icons": [
+    {
+      "src": "https://raw.githubusercontent.com/nirholas/bnbchain-mcp/main/docs/content/assets/logo.svg",
+      "mimeType": "image/svg+xml"
+    }
+  ],
+  "packages": [
+    {
+      "registryType": "npm",
+      "identifier": "@nirholas/bnbchain-mcp",
+      "version": "1.1.0",
+      "runtimeHint": "npx",
+      "transport": {
+        "type": "stdio"
+      },
+      "environmentVariables": [
+        {
+          "name": "PRIVATE_KEY",
+          "description": "Wallet private key for write tools (transfers, swaps, contract writes). Omit for read-only use.",
+          "isRequired": false,
+          "isSecret": true
+        },
+        {
+          "name": "LOG_LEVEL",
+          "description": "Log level: DEBUG, INFO, WARN or ERROR (default INFO)",
+          "isRequired": false,
+          "isSecret": false
+        }
+      ]
+    }
+  ],
+  "_meta": {
+    "io.modelcontextprotocol.registry/publisher-provided": {
+      "keywords": [
+        "bnb",
+        "bsc",
+        "binance-smart-chain",
+        "opbnb",
+        "defi",
+        "dex",
+        "swap",
+        "smart-contracts",
+        "tokens",
+        "staking",
+        "web3",
+        "mcp",
+        "ai"
+      ],
+      "category": "Blockchain"
+    }
+  }
+}
